@@ -97,6 +97,8 @@
   .copy { background:none; border:1px solid var(--line); border-radius:6px; color:var(--muted); font:12px var(--mono); padding:3px 10px; cursor:pointer; }
   .copy:hover { color:var(--fg); }
   .erase { max-width:760px; }
+  #erase .sub { margin-bottom:16px; }
+  #erase .sub:last-of-type { margin-bottom:32px; }
   .erase .bar .label, .start .label { font:12px var(--mono); color:var(--dim); text-transform:uppercase; letter-spacing:.1em; }
   .erase pre, .start pre { margin:0; padding:16px 18px; overflow-x:auto; font:13px/1.6 var(--mono); color:#e5e5e5; }
   .start .req { font-size:14px; color:var(--muted); margin:12px 2px 0; }
@@ -248,7 +250,8 @@ tables:
 
     <section id="erase" aria-labelledby="erase-h">
       <h2 id="erase-h">And when someone must be erased</h2>
-      <p class="sub">Because every customer has their own key, erasure is one call that destroys that key. Their protected fields read as NULL everywhere, in files, snapshots and backups, once other clients' cached keys expire (60 seconds by default), while amounts and history stay for the records you must keep. You get an erasure certificate that holds no personal data, and legal holds block erasure while they are active.</p>
+      <p class="sub">Customers can ask you to delete their personal data under the right to erasure in UK and EU GDPR, and a regulator or court can order it. Because every customer has their own key, erasure is one call that destroys that key.</p>
+      <p class="sub">Their protected fields then read as NULL everywhere, in files, snapshots and backups, once other clients' cached keys expire (60 seconds by default). Amounts and history stay for the records you must keep, for example under anti-money-laundering rules. You get an erasure certificate that holds no personal data, and legal holds block erasure while they are active.</p>
       <div class="term erase">
         <div class="bar"><span class="label">DuckDB</span></div>
 <pre>CALL keyshred_forget(4711, 'erasure request 2026-001');   <span class="c">-- returns an erasure certificate</span></pre>
