@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KeyShred: crypto-shredding for DuckDB and the lakehouse</title>
-<meta name="description" content="KeyShred encrypts personal data with a key per data subject. Destroy the key, and every copy of that person's data becomes unreadable: files, snapshots and backups.">
+<title>KeyShred: personal data your AI agents cannot read</title>
+<meta name="description" content="KeyShred encrypts personal fields in your lakehouse with a key per data subject. AI agents, BI tools and analysts query the data and see ciphertext; only people you grant key access can read it, and every decryption is audited.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
@@ -77,7 +77,7 @@
   .step h3 { font-size:20px; margin:8px 0 10px; }
   .step p { color:var(--text); margin:0 0 16px; font-size:16px; }
   code { font:14px var(--mono); }
-  .step code { display:block; color:#e5e5e5; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto; white-space:pre-wrap; font-size:13px; }
+  .step code { display:block; color:#e5e5e5; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto; white-space:pre; font-size:12px; }
 
   ul.points { padding:0; margin:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
   ul.points li { padding-left:22px; position:relative; color:var(--text); font-size:16px; }
@@ -90,7 +90,9 @@
   .start .label { font:12px var(--mono); color:var(--dim); text-transform:uppercase; letter-spacing:.1em; }
   .copy { background:none; border:1px solid var(--line); border-radius:6px; color:var(--muted); font:12px var(--mono); padding:3px 10px; cursor:pointer; }
   .copy:hover { color:var(--fg); }
-  .start pre { margin:0; padding:16px 18px; overflow-x:auto; font:13px/1.6 var(--mono); color:#e5e5e5; }
+  .erase { max-width:760px; }
+  .erase .bar .label, .start .label { font:12px var(--mono); color:var(--dim); text-transform:uppercase; letter-spacing:.1em; }
+  .erase pre, .start pre { margin:0; padding:16px 18px; overflow-x:auto; font:13px/1.6 var(--mono); color:#e5e5e5; }
   .start .req { font-size:14px; color:var(--muted); margin:12px 2px 0; }
 
   footer { border-top:1px solid var(--line); padding:24px 0 48px; font-size:14px; color:var(--muted); }
@@ -125,10 +127,10 @@
   <main>
     <div class="hero">
       <div>
-        <p class="eyebrow">Crypto-shredding for the lakehouse</p>
+        <p class="eyebrow">Field-level encryption for the lakehouse</p>
         <span class="badge">Open source · early development</span>
-        <h1>Destroy the key, not the data.</h1>
-        <p class="lead">KeyShred encrypts personal data with a separate key for every data subject. To erase someone, destroy their key: every copy of their data, in Parquet files, snapshots and backups, becomes unreadable at once.</p>
+        <h1>AI agents query your data. Only key holders can read it.</h1>
+        <p class="lead">KeyShred encrypts personal fields before they land in storage, with a separate key for every customer. AI agents, BI tools and analysts query the lake as usual and see ciphertext. Plaintext needs access to your master key and a stated purpose, and every decryption is written to an audit log.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/keyshred-io">View on GitHub</a>
           <a class="btn ghost" href="#how">How it works</a>
@@ -148,39 +150,36 @@
           </div>
 
           <div class="screen" role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" tabindex="0">
-<div class="ln cmd"><span class="p">D </span><span class="t">LOAD keyshred;</span></div>
-<div class="ln cmd"><span class="p">D </span><span class="t">SET keyshred_purpose = 'support case 991';   <span class="c">-- recorded in the audit log</span></span></div>
-<div class="ln cmd"><span class="p">D </span><span class="t">COPY (</span></div>
-<div class="ln cmd"><span class="p">· </span><span class="t">  SELECT customer_id,</span></div>
-<div class="ln cmd"><span class="p">· </span><span class="t">         keyshred_encrypt(email, customer_id, 'customers', 'email') AS email,</span></div>
-<div class="ln cmd"><span class="p">· </span><span class="t">         amount, created_at</span></div>
-<div class="ln cmd"><span class="p">· </span><span class="t">  FROM customers</span></div>
-<div class="ln cmd"><span class="p">· </span><span class="t">) TO 'customers.parquet';</span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init agent.sql   <span class="c"># an AI agent: no access to the master key</span></span></div>
+<div class="ln dim">-- Loading resources from agent.sql</div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM 'customers.parquet';</span></div>
+<div class="ln b">┌─────────────┬────────────────────────────────┬──────────────┐</div>
+<div class="ln b">│ customer_id │             email              │    amount    │</div>
+<div class="ln b dim">│    int32    │              blob              │ decimal(4,2) │</div>
+<div class="ln b">├─────────────┼────────────────────────────────┼──────────────┤</div>
+<div class="ln b">│        4711 │ \x01\x01&gt;\xF2|\xBB:\xBB!\x0C…  │        10.50 │</div>
+<div class="ln b">│        4712 │ \x01\x01bi\xCC\xC0YIm\xBB\x0F… │        20.00 │</div>
+<div class="ln b">└─────────────┴────────────────────────────────┴──────────────┘</div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SET keyshred_purpose = 'summarise customers';</span></div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SELECT customer_id,</span></div>
+<div class="ln cmd"><span class="p">· </span><span class="t">       keyshred_decrypt_varchar(email, customer_id, 'customers', 'email') AS email</span></div>
+<div class="ln cmd"><span class="p">· </span><span class="t">FROM 'customers.parquet';</span></div>
 <div class="ln dim">WARNING: KeyShred is using the DEVELOPMENT KMS. Never use it to protect real data.</div>
-<div class="ln cmd"><span class="p">D </span><span class="t">SELECT customer_id, email FROM 'customers.parquet';   <span class="c">-- what storage holds</span></span></div>
-<div class="ln b">┌─────────────┬──────────────────────────────┐</div>
-<div class="ln b">│ customer_id │            email             │</div>
-<div class="ln b dim">│    int32    │             blob             │</div>
-<div class="ln b">├─────────────┼──────────────────────────────┤</div>
-<div class="ln b">│        4711 │ \x01\x01]\xC0i\x05W\x9C\xCA… │</div>
-<div class="ln b">│        4712 │ \x01\x01\xEE\x7Fi\xDC_!\xDE… │</div>
-<div class="ln b">└─────────────┴──────────────────────────────┘</div>
-<div class="ln cmd"><span class="p">D </span><span class="t">CALL keyshred_forget(4711, 'erasure request 2026-001');</span></div>
-<div class="ln b">┌─────────────────────────────────────────────────────────────────────────┐</div>
-<div class="ln b">│                              certificate                                │</div>
-<div class="ln b dim">│                                varchar                                  │</div>
-<div class="ln b">├─────────────────────────────────────────────────────────────────────────┤</div>
-<div class="ln b">│ {"format":"keyshred-erasure-certificate",…,"outcome":"key_destroyed",…} │</div>
-<div class="ln b">└─────────────────────────────────────────────────────────────────────────┘</div>
+<div class="ln">IO Error: keyshred: key access failed: KMS unwrap failed: wrong key, wrong context, or tampered data</div>
+<div class="ln cmd"><span class="p">D </span><span class="t">.quit</span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql   <span class="c"># an administrator who holds the master key</span></span></div>
+<div class="ln dim">-- Loading resources from admin.sql</div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SET keyshred_purpose = 'support case 991';   <span class="c">-- recorded in the audit log</span></span></div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT customer_id,</span></div>
 <div class="ln cmd"><span class="p">· </span><span class="t">       keyshred_decrypt_varchar(email, customer_id, 'customers', 'email') AS email,</span></div>
 <div class="ln cmd"><span class="p">· </span><span class="t">       amount</span></div>
 <div class="ln cmd"><span class="p">· </span><span class="t">FROM 'customers.parquet';</span></div>
+<div class="ln dim">WARNING: KeyShred is using the DEVELOPMENT KMS. Never use it to protect real data.</div>
 <div class="ln b">┌─────────────┬─────────────────┬──────────────┐</div>
 <div class="ln b">│ customer_id │      email      │    amount    │</div>
 <div class="ln b dim">│    int32    │     varchar     │ decimal(4,2) │</div>
 <div class="ln b">├─────────────┼─────────────────┼──────────────┤</div>
-<div class="ln b">│        4711 │ NULL            │        10.50 │</div>
+<div class="ln b">│        4711 │ ada@example.com │        10.50 │</div>
 <div class="ln b">│        4712 │ bob@example.com │        20.00 │</div>
 <div class="ln b">└─────────────┴─────────────────┴──────────────┘</div>
 <div class="ln end"><span class="p">D </span><span class="t"></span></div>
@@ -189,82 +188,89 @@
           <div class="screen" role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden>
 <div class="ln cmd"><span class="p">$ </span><span class="t">cat demo.py</span></div>
 <div class="ln">import pyarrow as pa</div>
-<div class="ln">import pyarrow.parquet as pq</div>
 <div class="ln">import keyshred</div>
 <div class="ln"></div>
-<div class="ln">policy = keyshred.Policy.from_yaml("""</div>
-<div class="ln">version: 1</div>
-<div class="ln">tables:</div>
-<div class="ln">  customers:</div>
-<div class="ln">    subject: customer_id</div>
-<div class="ln">    encrypt: [email, phone]</div>
-<div class="ln">""")</div>
+<div class="ln">policy = keyshred.Policy.from_yaml_file("policy.yaml")</div>
+<div class="ln">store = dict(key_store="file:///tmp/keyshred/keys", audit="file:///tmp/keyshred/audit")</div>
 <div class="ln"></div>
-<div class="ln c"># Development only: keys and an unencrypted master key in a local folder.</div>
-<div class="ln">ks = keyshred.Client.local("./.keyshred", actor="etl-job")</div>
-<div class="ln"></div>
-<div class="ln">table = pa.table({</div>
+<div class="ln c"># The ETL job encrypts before anything lands in the lake.</div>
+<div class="ln">etl = keyshred.Client(**store, kms="dev:///tmp/keyshred/master.key", actor="etl-job")</div>
+<div class="ln">data = etl.encrypt(pa.table({</div>
 <div class="ln">    "customer_id": [4711, 4712],</div>
 <div class="ln">    "email": ["ada@example.com", "bob@example.com"],</div>
 <div class="ln">    "phone": ["+44 20 7946 0000", None],</div>
 <div class="ln">    "amount": [10.5, 20.0],</div>
-<div class="ln">})</div>
-<div class="ln">pq.write_table(ks.encrypt(table, policy, table_name="customers"), "customers.parquet")</div>
+<div class="ln">}), policy, table_name="customers")</div>
+<div class="ln">print(data.to_pylist()[0]["email"][:12], "...")</div>
 <div class="ln"></div>
-<div class="ln">certificate = ks.forget(4711, reason="erasure request 2026-001")</div>
-<div class="ln">print(certificate["outcome"])</div>
+<div class="ln c"># An AI agent reads the same data but cannot use the master key.</div>
+<div class="ln">try:</div>
+<div class="ln">    agent = keyshred.Client(**store, kms="dev:///tmp/keyshred/agent.key", actor="ai-agent")</div>
+<div class="ln">    agent.decrypt(data, policy, table_name="customers", purpose="summarise customers")</div>
+<div class="ln">except Exception as e:</div>
+<div class="ln">    print("agent:", type(e).__name__, e)</div>
 <div class="ln"></div>
-<div class="ln">back = ks.decrypt(pq.read_table("customers.parquet"), policy,</div>
-<div class="ln">                  table_name="customers", purpose="support case 991",</div>
-<div class="ln">                  erased_column="erased")</div>
-<div class="ln">for row in back.to_pylist():</div>
-<div class="ln">    print(row)</div>
-<div class="ln cmd"><span class="p">$ </span><span class="t">python demo.py</span></div>
-<div class="ln dim">WARNING: KeyShred is using the DEVELOPMENT KMS. Never use it to protect real data.</div>
-<div class="ln">key_destroyed</div>
-<div class="ln">{'customer_id': 4711, 'email': None, 'phone': None, 'amount': 10.5, 'erased': True}</div>
-<div class="ln">{'customer_id': 4712, 'email': 'bob@example.com', 'phone': None, 'amount': 20.0, 'erased': False}</div>
+<div class="ln c"># An administrator with access to the master key states why.</div>
+<div class="ln">admin = keyshred.Client(**store, kms="dev:///tmp/keyshred/master.key", actor="admin")</div>
+<div class="ln">rows = admin.decrypt(data, policy, table_name="customers", purpose="support case 991")</div>
+<div class="ln">print("admin:", rows.to_pylist()[0])</div>
+<div class="ln">entry = admin.audit_entries()[-1]</div>
+<div class="ln">print("audit:", {k: entry[k] for k in ("actor", "action", "columns", "purpose")})</div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">python demo.py 2&gt;/dev/null   <span class="c"># hides the development-KMS warnings</span></span></div>
+<div class="ln">b'\x01\x01&amp;\xca\xd3U\x88|"\n\xa2\x10' ...</div>
+<div class="ln">agent: KeyShredError KMS unwrap failed: wrong key, wrong context, or tampered data</div>
+<div class="ln">admin: {'customer_id': 4711, 'email': 'ada@example.com', 'phone': '+44 20 7946 0000', 'amount': 10.5}</div>
+<div class="ln">audit: {'actor': 'admin', 'action': 'decrypt', 'columns': ['email', 'phone'], 'purpose': 'support case 991'}</div>
 <div class="ln end"><span class="p">$ </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source, using the local development key store. Long values shortened. API preview: names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. Both sessions read the same files and key store; the agent cannot use the master key. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened. API preview: names may change before the first release.</p>
       </div>
     </div>
 
     <section id="how" aria-labelledby="how-h">
       <h2 id="how-h">How it works</h2>
-      <p class="sub">Three calls. Non-personal columns stay in the clear, so aggregates and joins keep working.</p>
+      <p class="sub">Access is enforced by who can use the key, not by SQL permissions. A different query, direct file access or a prompt injection does not get around it.</p>
       <div class="steps">
         <div class="step">
           <span class="n">01</span>
-          <h3>Encrypt</h3>
-          <p>Each personal value is encrypted with the key of its data subject before it lands in storage. Table and column are bound into the ciphertext.</p>
+          <h3>Encrypt at ingest</h3>
+          <p>Each personal value is encrypted with its customer's key before it reaches storage. Non-personal columns stay in the clear, so aggregates and joins keep working.</p>
           <code>keyshred_encrypt(email, customer_id,
-                 'customers', 'email')</code>
+  'customers', 'email')</code>
         </div>
         <div class="step">
           <span class="n">02</span>
-          <h3>Query</h3>
-          <p>Sessions that state a purpose and can obtain keys see plaintext. Everyone else sees ciphertext. Every decryption is written to a hash-chained audit log.</p>
-          <code>SET keyshred_purpose = 'support case 991';</code>
+          <h3>Query without keys</h3>
+          <p>AI agents, BI tools and analysts read the same Parquet files and see ciphertext. Asking to decrypt fails at key access, whatever SQL they run.</p>
+          <code>IO Error: keyshred: key access failed</code>
         </div>
         <div class="step">
           <span class="n">03</span>
-          <h3>Forget</h3>
-          <p>Destroy one subject's key. Their protected fields read as NULL from then on, and you get an erasure certificate that holds no personal data.</p>
-          <code>CALL keyshred_forget(4711, 'erasure request');</code>
+          <h3>Decrypt with a reason</h3>
+          <p>Only identities you grant use of the master key can decrypt, and they must state a purpose. Each decryption is written to a hash-chained audit log.</p>
+          <code>SET keyshred_purpose = 'support case 991';</code>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="why-h">
-      <h2 id="why-h">Why crypto-shredding</h2>
-      <p class="sub">Deleting a person from a lakehouse usually means rewriting files and chasing backups. KeyShred deletes one key instead.</p>
+      <h2 id="why-h">Why KeyShred</h2>
+      <p class="sub">Give agents and analysts the whole lake without handing them your customers' identities.</p>
       <ul class="points">
-        <li><strong>GDPR erasure in one call.</strong> No rewriting files, no hunting through backups.</li>
-        <li><strong>Keep what the regulator requires.</strong> Amounts, dates and history stay; only the identity disappears.</li>
-        <li><strong>Safe for AI agents.</strong> Access is enforced by who can obtain keys, not by SQL permissions, so a different query or a prompt injection cannot get around it.</li>
+        <li><strong>Safe for AI agents.</strong> An agent with full read access to your files still sees only ciphertext in protected columns.</li>
+        <li><strong>Analytics keep working.</strong> Amounts, dates, statuses and ids stay in the clear for queries, dashboards and models.</li>
+        <li><strong>Every decryption is accounted for.</strong> Who decrypted what, when and why, in a tamper-evident audit log.</li>
       </ul>
+    </section>
+
+    <section id="erase" aria-labelledby="erase-h">
+      <h2 id="erase-h">And when someone must be erased</h2>
+      <p class="sub">Because every customer has their own key, erasure is one call that destroys that key. Their protected fields read as NULL everywhere, in files, snapshots and backups, while amounts and history stay for the records you must keep. You get an erasure certificate that holds no personal data, and legal holds block erasure while they are active.</p>
+      <div class="term erase">
+        <div class="bar"><span class="label">DuckDB</span></div>
+<pre>CALL keyshred_forget(4711, 'erasure request 2026-001');   <span class="c">-- returns an erasure certificate</span></pre>
+      </div>
     </section>
 
     <section id="start" aria-labelledby="start-h">
