@@ -67,6 +67,11 @@
   @media (prefers-reduced-motion: reduce) { .ln.end .t::after { animation:none; } }
   .caption { font-size:14px; color:var(--muted); margin:14px 2px 0; }
   .caption code { font-size:13px; }
+  .about { margin:8px 2px 0; font-size:14px; color:var(--muted); }
+  .about summary { cursor:pointer; color:var(--dim); width:max-content; }
+  .about summary:hover { color:var(--fg); }
+  .about p { margin:8px 0 0; }
+  .about code { font-size:13px; }
 
   /* Sections */
   section { padding:72px 0; border-top:1px solid var(--line); }
@@ -193,7 +198,11 @@
 <div class="ln end"><span class="p">&gt;&gt;&gt; </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>admin.sql</code> loads KeyShred and points it at the key store and the master key. Long values shortened; startup messages and the warning about the development key omitted. API preview: the administrator's plain <code>SELECT *</code> in DuckDB, and <code>set_purpose</code> and <code>read_table</code> in Python, are planned and not yet released; today decryption calls <code>keyshred_decrypt_varchar</code> and <code>Client.decrypt</code>. Names may change before the first release.</p>
+        <p class="caption">API preview. In production, your KMS key policy decides who can decrypt.</p>
+        <details class="about">
+          <summary>About this demo</summary>
+          <p>Output from v0.0.1 built from source, with two development keys standing in for KMS access. The administrator's direct reads are planned: today they need <code>keyshred_decrypt_varchar</code> in DuckDB and <code>Client.decrypt</code> in Python. Long values shortened; startup messages and development-key warnings omitted.</p>
+        </details>
       </div>
     </div>
 
