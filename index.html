@@ -162,13 +162,11 @@
 <div class="ln b">│        4712 │ \x01\x019\xBBo\xC5U?#\x84… │   20.0 │</div>
 <div class="ln b">└─────────────┴────────────────────────────┴────────┘</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM customers;   <span class="c">-- a view that decrypts email</span></span></div>
-<div class="ln dim">WARNING: KeyShred is using the DEVELOPMENT KMS. Never use it to protect real data.</div>
 <div class="ln">IO Error: keyshred: key access failed: KMS unwrap failed: wrong key, wrong context, or tampered data</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">.quit</span></div>
 <div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql   <span class="c"># an administrator who holds the master key</span></span></div>
 <div class="ln dim">-- Loading resources from admin.sql</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM customers;</span></div>
-<div class="ln dim">WARNING: KeyShred is using the DEVELOPMENT KMS. Never use it to protect real data.</div>
 <div class="ln b">┌─────────────┬─────────────────┬────────┐</div>
 <div class="ln b">│ customer_id │      email      │ amount │</div>
 <div class="ln b dim">│    int64    │     varchar     │ double │</div>
@@ -195,13 +193,13 @@
 <div class="ln">        print(actor, "-&gt;", rows.to_pylist()[0])</div>
 <div class="ln">    except keyshred.KeyShredError as e:</div>
 <div class="ln">        print(actor, "-&gt;", e)</div>
-<div class="ln cmd"><span class="p">$ </span><span class="t">python demo.py 2&gt;/dev/null   <span class="c"># hides the development-KMS warnings</span></span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">python demo.py</span></div>
 <div class="ln">ai-agent -&gt; KMS unwrap failed: wrong key, wrong context, or tampered data</div>
 <div class="ln">admin -&gt; {'customer_id': 4711, 'email': 'ada@example.com', 'amount': 10.5}</div>
 <div class="ln end"><span class="p">$ </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view; they differ only in the master key they can use. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened. API preview: names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view; they differ only in the master key they can use. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened and the warning about the development key omitted. API preview: names may change before the first release.</p>
       </div>
     </div>
 
