@@ -161,6 +161,8 @@
 <div class="ln b">│        4712 │ \x01\x019\xBBo\xC5U?#\x84… │   20.0 │</div>
 <div class="ln b">└─────────────┴────────────────────────────┴────────┘</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">.quit</span></div>
+<div class="ln"></div>
+<div class="ln"></div>
 <div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql<span class="c">   # an administrator who holds the master key</span></span></div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SET keyshred_purpose = 'support case 991';<span class="c">   -- recorded in the audit log</span></span></div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM 'customers.parquet';</span></div>
@@ -175,20 +177,23 @@
           </div>
 
           <div class="screen" role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden>
-<div class="ln cmd"><span class="p">$ </span><span class="t">python -q</span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">import keyshred, pyarrow.parquet as pq</span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">data = pq.read_table("customers.parquet")</span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">data.to_pylist()[0]<span class="c">   # what an AI agent sees</span></span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">python -q<span class="c">   # an AI agent: no access to the master key</span></span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">import pyarrow.parquet as pq</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">pq.read_table("customers.parquet").to_pylist()[0]</span></div>
 <div class="ln">{'customer_id': 4711, 'email': b'\x01\x01Un/6\xdd\x7f\xd0…', 'amount': 10.5}</div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin = keyshred.Client.local(".keyshred", actor="admin")<span class="c">   # holds the master key</span></span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">policy = keyshred.Policy.from_yaml_file("policy.yaml")</span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">purpose = "support case 991"<span class="c">   # recorded in the audit log</span></span></div>
-<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin.decrypt(data, policy, table_name="customers", purpose=purpose).to_pylist()[0]</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">exit()</span></div>
+<div class="ln"></div>
+<div class="ln"></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">python -q<span class="c">   # an administrator who holds the master key</span></span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">import keyshred</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">keyshred.set_purpose("support case 991")<span class="c">   # recorded in the audit log</span></span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin = keyshred.Client.local(".keyshred", actor="admin")</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin.read_table("customers.parquet").to_pylist()[0]</span></div>
 <div class="ln">{'customer_id': 4711, 'email': 'ada@example.com', 'amount': 10.5}</div>
 <div class="ln end"><span class="p">&gt;&gt;&gt; </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>admin.sql</code> loads KeyShred and points it at the key store and the master key. Long values shortened; startup messages and the warning about the development key omitted. API preview: in DuckDB, the administrator's plain <code>SELECT *</code> returning plaintext is planned and not yet released; today the query calls <code>keyshred_decrypt_varchar</code>. Names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>admin.sql</code> loads KeyShred and points it at the key store and the master key. Long values shortened; startup messages and the warning about the development key omitted. API preview: the administrator's plain <code>SELECT *</code> in DuckDB, and <code>set_purpose</code> and <code>read_table</code> in Python, are planned and not yet released; today decryption calls <code>keyshred_decrypt_varchar</code> and <code>Client.decrypt</code>. Names may change before the first release.</p>
       </div>
     </div>
 
