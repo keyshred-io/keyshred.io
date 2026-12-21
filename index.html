@@ -174,28 +174,20 @@
           </div>
 
           <div class="screen" role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden>
-<div class="ln cmd"><span class="p">$ </span><span class="t">cat demo.py</span></div>
-<div class="ln">import keyshred</div>
-<div class="ln">import pyarrow.parquet as pq</div>
-<div class="ln"></div>
-<div class="ln">policy = keyshred.Policy.from_yaml_file("policy.yaml")</div>
-<div class="ln">data = pq.read_table("customers.parquet") <span class="c">  # email is encrypted on disk</span></div>
-<div class="ln"></div>
-<div class="ln">for actor in ["ai-agent", "admin"]:</div>
-<div class="ln">    try:</div>
-<div class="ln">        ks = keyshred.Client("file:///tmp/keyshred/keys", "file:///tmp/keyshred/audit",</div>
-<div class="ln">                             kms=f"dev:///tmp/keyshred/{actor}.key", actor=actor)</div>
-<div class="ln">        rows = ks.decrypt(data, policy, table_name="customers", purpose="support case 991")</div>
-<div class="ln">        print(actor, "-&gt;", rows.to_pylist()[0])</div>
-<div class="ln">    except keyshred.KeyShredError as e:</div>
-<div class="ln">        print(actor, "-&gt;", e)</div>
-<div class="ln cmd"><span class="p">$ </span><span class="t">python demo.py</span></div>
-<div class="ln">ai-agent -&gt; KMS unwrap failed: wrong key, wrong context, or tampered data</div>
-<div class="ln">admin -&gt; {'customer_id': 4711, 'email': 'ada@example.com', 'amount': 10.5}</div>
-<div class="ln end"><span class="p">$ </span><span class="t"></span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">python -q</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">import keyshred, pyarrow.parquet as pq</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">data = pq.read_table("customers.parquet")</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">data.to_pylist()[0]<span class="c">   # what an AI agent sees</span></span></div>
+<div class="ln">{'customer_id': 4711, 'email': b'\x01\x01Un/6\xdd\x7f\xd0…', 'amount': 10.5}</div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin = keyshred.Client.local(".keyshred", actor="admin")<span class="c">   # holds the master key</span></span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">policy = keyshred.Policy.from_yaml_file("policy.yaml")</span></div>
+<div class="ln cmd"><span class="p">&gt;&gt;&gt; </span><span class="t">admin.decrypt(data, policy, table_name="customers",</span></div>
+<div class="ln cmd"><span class="p">... </span><span class="t">              purpose="support case 991").to_pylist()[0]</span></div>
+<div class="ln">{'customer_id': 4711, 'email': 'ada@example.com', 'amount': 10.5}</div>
+<div class="ln end"><span class="p">&gt;&gt;&gt; </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view; they differ only in the master key they can use. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened; DuckDB's startup messages and the warning about the development key omitted. API preview: names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view. Long values shortened; startup messages and the warning about the development key omitted. API preview: names may change before the first release.</p>
       </div>
     </div>
 
