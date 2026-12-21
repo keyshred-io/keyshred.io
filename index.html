@@ -242,9 +242,9 @@ tables:
       <h2 id="why-h">Why KeyShred</h2>
       <p class="sub">Give agents and analysts the whole lake without handing them your customers' identities.</p>
       <ul class="points">
-        <li><strong>Safe for AI agents.</strong> An agent with full read access to your files still sees only ciphertext in protected columns.</li>
-        <li><strong>Analytics keep working.</strong> Amounts, dates, statuses and ids stay in the clear for queries, dashboards and models.</li>
-        <li><strong>Every decryption is accounted for.</strong> Who decrypted what, when and why, in a tamper-evident audit log.</li>
+        <li><strong>Safe for AI agents.</strong> An agent with full read access to your files still sees only ciphertext in protected columns. Only sessions that can use the key get plaintext.</li>
+        <li><strong>Runs in your own cloud.</strong> No KeyShred service to run or trust: the libraries talk directly to your object storage and your KMS, with your own cloud credentials.</li>
+        <li><strong>Every decryption is accounted for.</strong> Who decrypted which columns, when and why, in a hash-chained audit log that holds no personal data.</li>
       </ul>
     </section>
 
