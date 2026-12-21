@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KeyShred: share the data, not the identities</title>
+<title>KeyShred: give AI agents the data, not the identities</title>
 <meta name="description" content="KeyShred encrypts personal fields in your lakehouse with a key per data subject. AI agents, BI tools and analysts query the data and see ciphertext; only people you grant key access can read it, and every decryption is audited.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -130,7 +130,7 @@
       <div>
         <p class="eyebrow">Field-level encryption for the lakehouse</p>
         <span class="badge">Open source · early development</span>
-        <h1>Share the data, not the identities.</h1>
+        <h1>Give AI agents the data, not the identities.</h1>
         <p class="lead">KeyShred encrypts personal fields before they land in storage, with a separate key for every customer. AI agents, BI tools and analysts query the lake as usual and see ciphertext. Plaintext needs access to your master key and a stated purpose, and every decryption is written to an audit log.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/keyshred-io">View on GitHub</a>
@@ -152,7 +152,6 @@
 
           <div class="screen" role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" tabindex="0">
 <div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init ai-agent.sql   <span class="c"># an AI agent: no access to the master key</span></span></div>
-<div class="ln dim">-- Loading resources from ai-agent.sql</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM 'customers.parquet';   <span class="c">-- the raw file</span></span></div>
 <div class="ln b">┌─────────────┬────────────────────────────┬────────┐</div>
 <div class="ln b">│ customer_id │           email            │ amount │</div>
@@ -165,7 +164,6 @@
 <div class="ln">IO Error: keyshred: key access failed: KMS unwrap failed: wrong key, wrong context, or tampered data</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">.quit</span></div>
 <div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql   <span class="c"># an administrator who holds the master key</span></span></div>
-<div class="ln dim">-- Loading resources from admin.sql</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM customers;</span></div>
 <div class="ln b">┌─────────────┬─────────────────┬────────┐</div>
 <div class="ln b">│ customer_id │      email      │ amount │</div>
@@ -199,7 +197,7 @@
 <div class="ln end"><span class="p">$ </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view; they differ only in the master key they can use. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened and the warning about the development key omitted. API preview: names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view; they differ only in the master key they can use. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. Long values shortened; DuckDB's startup messages and the warning about the development key omitted. API preview: names may change before the first release.</p>
       </div>
     </div>
 
