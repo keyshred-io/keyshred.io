@@ -221,7 +221,7 @@
           <span class="n">02</span>
           <h3>Query without keys</h3>
           <p>AI agents, BI tools and analysts read the same Parquet files and see ciphertext. Asking to decrypt fails at key access, whatever SQL they run.</p>
-          <code>IO Error: keyshred: key access failed</code>
+          <code>IO Error: keyshred: key access failed: …</code>
         </div>
         <div class="step">
           <span class="n">03</span>
@@ -244,7 +244,7 @@
 
     <section id="erase" aria-labelledby="erase-h">
       <h2 id="erase-h">And when someone must be erased</h2>
-      <p class="sub">Because every customer has their own key, erasure is one call that destroys that key. Their protected fields read as NULL everywhere, in files, snapshots and backups, while amounts and history stay for the records you must keep. You get an erasure certificate that holds no personal data, and legal holds block erasure while they are active.</p>
+      <p class="sub">Because every customer has their own key, erasure is one call that destroys that key. Their protected fields read as NULL everywhere, in files, snapshots and backups, once other clients' cached keys expire (60 seconds by default), while amounts and history stay for the records you must keep. You get an erasure certificate that holds no personal data, and legal holds block erasure while they are active.</p>
       <div class="term erase">
         <div class="bar"><span class="label">DuckDB</span></div>
 <pre>CALL keyshred_forget(4711, 'erasure request 2026-001');   <span class="c">-- returns an erasure certificate</span></pre>
