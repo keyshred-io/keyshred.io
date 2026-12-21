@@ -213,15 +213,19 @@
         <div class="step">
           <span class="n">01</span>
           <h3>Encrypt at ingest</h3>
-          <p>Each personal value is encrypted with its customer's key before it reaches storage. Non-personal columns stay in the clear, so aggregates and joins keep working.</p>
-          <code>keyshred_encrypt(email, customer_id,
-  'customers', 'email')</code>
+          <p>List the columns that identify a person, such as name, email and phone. Each value is encrypted with its customer's key before it reaches storage. Other columns stay in the clear, so aggregates and joins keep working.</p>
+          <code>version: 1
+tables:
+  customers:
+    subject: customer_id
+    encrypt: [name, email, phone]</code>
         </div>
         <div class="step">
           <span class="n">02</span>
           <h3>Query without keys</h3>
-          <p>AI agents, BI tools and analysts read the same Parquet files and see ciphertext. Asking to decrypt fails at key access, whatever SQL they run.</p>
-          <code>IO Error: keyshred: key access failed: …</code>
+          <p>AI agents, BI tools and analysts query the same Parquet files as usual. Protected columns come back as ciphertext; everything else is readable.</p>
+          <code>SELECT email FROM 'customers.parquet';
+<span class="c">-- \x01\x01\x18Jh&amp;4\xBA\xA5f…</span></code>
         </div>
         <div class="step">
           <span class="n">03</span>
