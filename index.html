@@ -151,8 +151,8 @@
           </div>
 
           <div class="screen" role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" tabindex="0">
-<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init ai-agent.sql   <span class="c"># an AI agent: no access to the master key</span></span></div>
-<div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM 'customers.parquet';   <span class="c">-- the raw file</span></span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb<span class="c">   # an AI agent: no access to the master key</span></span></div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM 'customers.parquet';</span></div>
 <div class="ln b">┌─────────────┬────────────────────────────┬────────┐</div>
 <div class="ln b">│ customer_id │           email            │ amount │</div>
 <div class="ln b dim">│    int64    │            blob            │ double │</div>
@@ -161,8 +161,12 @@
 <div class="ln b">│        4712 │ \x01\x019\xBBo\xC5U?#\x84… │   20.0 │</div>
 <div class="ln b">└─────────────┴────────────────────────────┴────────┘</div>
 <div class="ln cmd"><span class="p">D </span><span class="t">.quit</span></div>
-<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql   <span class="c"># an administrator who holds the master key</span></span></div>
-<div class="ln cmd"><span class="p">D </span><span class="t">SELECT * FROM customers;</span></div>
+<div class="ln cmd"><span class="p">$ </span><span class="t">duckdb -unsigned -init admin.sql<span class="c">   # an administrator who holds the master key</span></span></div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SET keyshred_purpose = 'support case 991';<span class="c">   -- recorded in the audit log</span></span></div>
+<div class="ln cmd"><span class="p">D </span><span class="t">SELECT customer_id,</span></div>
+<div class="ln cmd"><span class="p">· </span><span class="t">       keyshred_decrypt_varchar(email, customer_id, 'customers', 'email') AS email,</span></div>
+<div class="ln cmd"><span class="p">· </span><span class="t">       amount</span></div>
+<div class="ln cmd"><span class="p">· </span><span class="t">FROM 'customers.parquet';</span></div>
 <div class="ln b">┌─────────────┬─────────────────┬────────┐</div>
 <div class="ln b">│ customer_id │      email      │ amount │</div>
 <div class="ln b dim">│    int64    │     varchar     │ double │</div>
@@ -187,7 +191,7 @@
 <div class="ln end"><span class="p">&gt;&gt;&gt; </span><span class="t"></span></div>
           </div>
         </div>
-        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>ai-agent.sql</code> and <code>admin.sql</code> load KeyShred and define the <code>customers</code> view. Long values shortened; startup messages and the warning about the development key omitted. API preview: names may change before the first release.</p>
+        <p class="caption">Real output from v0.0.1 built from source. The AI agent has no access to the master key; the administrator does. Here that is simulated with two development keys: in production, your KMS key policy decides who can decrypt. In DuckDB, <code>admin.sql</code> loads KeyShred and points it at the key store and the master key. Long values shortened; startup messages and the warning about the development key omitted. API preview: names may change before the first release.</p>
       </div>
     </div>
 
